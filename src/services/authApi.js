@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/auth';
+// Use relative paths (/api/auth) which works locally (via proxy) and in production
+export const API_URL = import.meta.env.VITE_API_URL || '/api/auth';
 
 export const authService = {
   // Register new user
@@ -17,15 +18,17 @@ export const authService = {
         }),
       });
 
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        const text = await response.text();
+        throw new Error(text || 'Registration failed');
+      }
 
       if (!response.ok) {
         throw new Error(data.error || 'Registration failed');
       }
-
-      // Store JWT token
-      localStorage.setItem('authToken', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
 
       return data;
     } catch (error) {
@@ -47,7 +50,13 @@ export const authService = {
         }),
       });
 
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        const text = await response.text();
+        throw new Error(text || 'Login failed');
+      }
 
       if (!response.ok) {
         throw new Error(data.error || 'Login failed');
@@ -56,6 +65,11 @@ export const authService = {
       // Store JWT token and user info
       localStorage.setItem('authToken', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
+
+      // Compatibility with legacy code
+      localStorage.setItem('userEmail', data.user.email);
+      localStorage.setItem('userName', data.user.username);
+      localStorage.setItem('isAuthenticated', 'true');
 
       return data;
     } catch (error) {
@@ -91,6 +105,10 @@ export const authService = {
   logout: () => {
     localStorage.removeItem('authToken');
     localStorage.removeItem('user');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('userType');
   },
 
   // Check if user is authenticated

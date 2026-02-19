@@ -4,17 +4,17 @@ import Login from './components/Login';
 import Register from './components/Register';
 import Home from './components/Home';
 import Admin from './components/Admin';
-import { authService } from './services/authApi';
 import './App.css';
+
+import { authService } from './services/authApi';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user has a valid auth token
-    const authenticated = authService.isAuthenticated();
-    setIsAuthenticated(authenticated);
+    // Check if user is already authenticated using authService
+    setIsAuthenticated(authService.isAuthenticated());
     setLoading(false);
   }, []);
 

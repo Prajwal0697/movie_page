@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authService } from '../services/authApi';
 import './Navbar.css';
+import { authService } from '../services/authApi';
 
 function Navbar() {
   const [show, handleShow] = useState(false);
@@ -14,7 +14,7 @@ function Navbar() {
       } else handleShow(false);
     });
     return () => {
-      window.removeEventListener('scroll', () => {});
+      window.removeEventListener('scroll', () => { });
     };
   }, []);
 
@@ -23,28 +23,19 @@ function Navbar() {
     navigate('/login');
     window.location.reload();
   };
-
-  const getUsername = () => {
-    const user = localStorage.getItem('user');
-    if (user) {
-      try {
-        const parsedUser = JSON.parse(user);
-        return parsedUser.username || 'User';
-      } catch (e) {
-        return 'User';
-      }
-    }
-    return 'User';
-  };
-
-  const isAdmin = () => {
-    const userEmail = localStorage.getItem('userEmail');
-    return userEmail === 'prajwalkr612@gmail.com';
-  };
-
-  const handleAdminClick = () => {
+  const handleAdmin = () => {
     navigate('/admin');
   };
+  const displayName = (() => {
+    try {
+      const user = localStorage.getItem('user');
+      if (user) {
+        const parsed = JSON.parse(user);
+        if (parsed && parsed.username) return parsed.username;
+      }
+    } catch { }
+    return localStorage.getItem('userEmail') || '';
+  })();
 
   return (
     <div className={`nav ${show && 'nav__black'}`}>
@@ -54,30 +45,16 @@ function Navbar() {
         alt="Netflix Logo"
       />
       <div className="nav__right">
-        <span className="nav__user">{localStorage.getItem('userEmail')}</span>
-        <span className="nav__username">({getUsername()})</span>
-        {isAdmin() && (
-          <button
-            className="nav__admin"
-            onClick={handleAdminClick}
-            title="Admin Dashboard"
-          >
-            Admin
-          </button>
+        <span className="nav__user">{displayName}</span>
+        {localStorage.getItem('userEmail') === 'prajwalkr612@gmail.com' && (
+          <button className="nav__btn" onClick={handleAdmin}>Admin</button>
         )}
-        <button
-          className="nav__logout"
-          onClick={handleLogout}
-          title="Logout"
-        >
-          Logout
-        </button>
+        <button className="nav__btn nav__btn--logout" onClick={handleLogout}>Logout</button>
         <img
           className="nav__avatar"
           src="https://i.pinimg.com/originals/0d/dc/ca/0ddccae723d85a703b798a5e682c23c1.png"
           alt="Avatar"
-          onClick={handleLogout}
-          style={{ cursor: 'pointer' }}
+          style={{ cursor: 'default' }}
         />
       </div>
     </div>

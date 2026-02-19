@@ -35,46 +35,20 @@
   font-size: 14px;
 }
 
-.nav__username {
-  color: #ccc;
-  font-size: 12px;
-  margin-left: -10px;
-}
-
-.nav__logout {
-  background-color: #e50914;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.nav__logout:hover {
-  background-color: #b81911;
-}
-
-.nav__admin {
-  background-color: #4a90e2;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.3s;
-  margin-right: 10px;
-}
-
-.nav__admin:hover {
-  background-color: #357abd;
-}
-
 .nav__avatar {
   width: 30px;
   object-fit: contain;
+}
+.nav__btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #111;
+  font-size: 13px;
+  cursor: pointer;
+}
+.nav__btn--logout {
+  background: #e74c3c;
+  color: #fff;
 }

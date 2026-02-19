@@ -40,8 +40,18 @@ const initialize = async () => {
 };
 
 const PORT = process.env.PORT || 5000;
-initialize().then(() => {
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+
+// Export the app for Vercel
+module.exports = app;
+
+if (process.env.NODE_ENV !== 'production') {
+  initialize().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
   });
-});
+} else {
+  // In production (Vercel), we still want to ensure DB is initialized
+  // though serverless functions are ephemeral.
+  initialize().catch(err => console.error('Prod init error:', err));
+}

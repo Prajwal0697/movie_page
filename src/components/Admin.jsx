@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 import './Admin.css';
+import { authService, API_URL } from '../services/authApi';
 
 function Admin() {
   const [users, setUsers] = useState([]);
@@ -11,22 +12,23 @@ function Admin() {
 
   // Check if user is admin
   useEffect(() => {
-    const userEmail = localStorage.getItem('userEmail');
-    const adminEmail = 'prajwalkr612@gmail.com'; // Admin email
+    const userRole = localStorage.getItem('userEmail');
+    const adminEmail = 'prajwalkr612@gmail.com';
 
-    if (userEmail !== adminEmail) {
+    if (userRole !== adminEmail) {
+      console.log('Access denied: Not an administrator');
       navigate('/home');
       return;
     }
 
-    // Fetch all users
     fetchUsers();
   }, [navigate]);
 
   const fetchUsers = async () => {
     try {
-      const token = localStorage.getItem('authToken');
-      const response = await fetch('http://localhost:5000/api/auth/users', {
+      setLoading(true);
+      const token = authService.getToken();
+      const response = await fetch(`${API_URL}/users`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -37,13 +39,14 @@ function Admin() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to fetch users');
+        throw new Error(data.error || 'Failed to fetch user directory');
       }
 
       setUsers(data.users || []);
-      setLoading(false);
     } catch (err) {
+      console.error('Admin fetch error:', err);
       setError(err.message);
+    } finally {
       setLoading(false);
     }
   };
